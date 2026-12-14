@@ -28,7 +28,7 @@
       accountId: accounts[0] ? accounts[0].id : null,
       toAccountId: accounts[1] ? accounts[1].id : accounts[0] ? accounts[0].id : null,
       date: date || store.todayISO(),
-      time: store.nowTime(),
+      time: '00:00',
       note: '',
       editingId: null,
       justEquals: false
@@ -200,13 +200,13 @@
     yDate.setDate(yDate.getDate() - 1);
     const yesterdayStr = yDate.getFullYear() + '-' + U.pad2(yDate.getMonth() + 1) + '-' + U.pad2(yDate.getDate());
     U.openSheet({
-      title: '选择日期与时间',
+      title: '选择日期',
       body: `<div class="quick-dates">
           <button class="chip ${d.date === today ? 'on' : ''}" data-action="quick-date" data-date="${today}">今天</button>
           <button class="chip ${d.date === yesterdayStr ? 'on' : ''}" data-action="quick-date" data-date="${yesterdayStr}">昨天</button>
         </div>
         <label class="field"><span>日期</span><input id="dateInput" class="date-input" type="date" value="${d.date}"></label>
-        <label class="field"><span>时间</span><input id="timeInput" class="date-input" type="time" value="${d.time}"></label>`,
+        <p class="muted-note">只记到日期，不记具体时间。</p>`,
       foot: `<button class="btn primary block" data-action="confirm-date">确定</button>`
     });
   }
@@ -699,7 +699,7 @@
 
   /* ---------- 数据动作 ---------- */
   function exportCSV() {
-    const rows = [['日期', '时间', '类型', '分类', '金额(元)', '账户', '备注']];
+    const rows = [['日期', '类型', '分类', '金额(元)', '账户', '备注']];
     const list = store.allTransactions().slice().sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
     list.forEach((tx) => {
       const cat = tx.type === 'transfer' ? '转账' : store.getCategory(tx.categoryId).name;
@@ -708,7 +708,7 @@
       const accountText = tx.type === 'transfer'
         ? (acc ? acc.name : '') + '→' + (to ? to.name : '')
         : (acc ? acc.name : '');
-      rows.push([tx.date, tx.time || '', U.typeLabel(tx.type), cat, (tx.amount / 100).toFixed(2), accountText, tx.note || '']);
+      rows.push([tx.date, U.typeLabel(tx.type), cat, (tx.amount / 100).toFixed(2), accountText, tx.note || '']);
     });
     const csv = '\uFEFF' + rows.map((row) => row.map((cell) => {
       const s = String(cell == null ? '' : cell);
@@ -869,11 +869,7 @@
       }
       case 'confirm-date': {
         const dateEl = document.getElementById('dateInput');
-        const timeEl = document.getElementById('timeInput');
-        if (S.draft) {
-          if (dateEl && dateEl.value) S.draft.date = dateEl.value;
-          if (timeEl && timeEl.value) S.draft.time = timeEl.value;
-        }
+        if (S.draft && dateEl && dateEl.value) S.draft.date = dateEl.value;
         U.closeSheet(true);
         render();
         break;

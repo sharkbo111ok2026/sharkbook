@@ -1,6 +1,6 @@
 /* 小鲨记账 Service Worker · 离线可用 */
-const CACHE = 'sharkbook-v1.3.2';
-const V = '1.3.2';
+const CACHE = 'sharkbook-v1.3.3';
+const V = '1.3.3';
 const ASSETS = [
   './',
   './index.html',

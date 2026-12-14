@@ -2,7 +2,7 @@
 (function () {
   'use strict';
 
-  const APP_INFO = { name: '小鲨记账', slogan: '轻松记好每一笔', version: '1.3.2' };
+  const APP_INFO = { name: '小鲨记账', slogan: '轻松记好每一笔', version: '1.3.3' };
 
   const ACCOUNT_TYPES = [
     { type: 'cash', name: '现金', icon: '💵', color: '#34C77B' },
